@@ -470,7 +470,7 @@ A.clearToday=async()=>{const t=logs.filter(l=>l.date===TODAY()&&l.type!=='period
   if(!t.length)return toast('Belum ada catatan hari ini.');
   if(await ask(`Hapus ${t.length} catatan hari ini? Tindakan ini tidak bisa dibatalkan.`,0,'Reset'))
     run(async()=>{await Promise.all(t.map(l=>deleteDoc(doc(db,'users',user.uid,'logs',l.id))));toast('Data hari ini sudah direset.')})};
-const RS={'c-weight':[['weight'],'Berat badan'],'c-water':[['water'],'Air minum'],'c-pee':[['pee'],'Pee'],'c-pup':[['pup'],'Pup'],'c-work':[['workout'],'Olahraga'],'c-kcal':[['meal'],'Kalori'],'c-cycle':[['period'],'Siklus']};
+const RS={'c-weight':[['weight'],'Berat badan'],'c-water':[['water'],'Air minum'],'c-pee':[['pee'],'Pee'],'c-pup':[['pup'],'Pup'],'c-work':[['workout'],'Olahraga'],'c-kcal':[['meal'],'Kalori'],'c-if':[['ifmeal'],'Puasa IF'],'c-cycle':[['period'],'Siklus']};
 A.rc=async ac=>{const r=RS[ac];if(!r)return;const t=TODAY();
   const del=logs.filter(l=>r[0].includes(l.type)&&(l.type==='period'?l.start===t:l.date===t)),
         ends=ac==='c-cycle'?logs.filter(l=>l.type==='period'&&l.end===t&&l.start!==t):[];
@@ -622,7 +622,7 @@ function vHome(){
   ${kpi('c-pup','Pup',null,cn('pup'),' kali hari ini',lastPupHtml(),null,`<button class="qa" onclick="A.qlog('pup')">+ Catat pup</button>`,mc(days.map(d=>cn2('pup',d)),'kali'))}
   ${kpi('c-work','Olahraga',pc(wkc,TB()),wkc,' / '+TB()+' kkal terbakar','',wkc/TB()*100,`<form class="qf" onsubmit="return A.qburn(event)"><input name="k" type="number" inputmode="numeric" min="1" placeholder="kkal terbakar" aria-label="Kalori terbakar" required><button class="qa">+ Catat</button></form>`,mc(days.map(d=>sum('workout','kcal',d)),'kkal'))}
   ${kpi('c-kcal','Kalori',pc(kc,TK()),kc,' / '+TK()+' kkal','',kc/TK()*100,`<form class="qf" onsubmit="return A.qkcal(event)"><input name="k" type="number" inputmode="numeric" min="1" placeholder="kkal" aria-label="Jumlah kalori" required><button class="qa">+ Catat</button></form>`,mc(days.map(d=>sum('meal','kcal',d)),'kkal'))}
-  ${pwd?kpi('c-if','Puasa IF',null,pwd.ratio,'','',null,`<button class="qa" onclick="A.go('health')">Info & jadwal IF</button>`,ifClock(pwd)):''}
+  ${pwd?kpi('c-if','Puasa IF',null,pwd.ratio,'',ifMsg(ifRec()),null,ifQuick(`<button type="button" class="qa" onclick="A.go('health')">Info & jadwal IF</button>`),ifClock(pwd)):''}
   ${kpi('c-cycle','Siklus',c?pc(Math.min(c.day,c.avg),c.avg):null,cb,cu,c?'':'Catat hari pertama haid di Kesehatan, Siklus.',c?c.day/c.avg*100:null,`<div class="qr"><button class="qa" onclick="A.pstart()">+ Mulai haid</button><button class="qa" onclick="A.pstop()">Selesai haid</button></div>`,c?wkCyc(c):'',c?wkLg():'')}
   </div>`;
 }
